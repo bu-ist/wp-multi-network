@@ -32,7 +32,7 @@ class WP_MS_Networks_Admin {
 	 */
 	public function __construct() {
 
-		$this->set_feedback_strings();
+		add_action( 'admin_init', array( $this, 'set_feedback_strings' ) );
 
 		// Menus
 		add_action( 'admin_menu',         array( $this, 'admin_menu'                   ) );
@@ -179,7 +179,7 @@ class WP_MS_Networks_Admin {
 	 *
 	 * @since 2.1.0
 	 */
-	private function set_feedback_strings() {
+	public function set_feedback_strings() {
 		$this->feedback_strings = array(
 			'network_updated' => array(
 				'1' => esc_html__( 'Network updated.',     'wp-multi-network' ),
