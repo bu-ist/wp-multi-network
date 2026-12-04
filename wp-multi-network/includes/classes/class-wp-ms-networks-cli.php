@@ -6,6 +6,11 @@
 class WP_MS_Network_Command extends WP_CLI_Command {
 
 	/**
+	 * @var \WP_CLI\Fetchers\Plugin Looks up plugins for the plugin subcommand.
+	 */
+	private $fetcher;
+
+	/**
 	 * @var array Default fields to display for each object.
 	 */
 	protected $obj_fields = array(
