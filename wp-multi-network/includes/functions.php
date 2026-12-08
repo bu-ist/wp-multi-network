@@ -620,6 +620,27 @@ if ( ! function_exists( 'add_network' ) ) :
 			);
 		}
 
+		// WordPress reads these when it creates the root site's first post,
+		// page and comment, so cloned values must exist before that site does.
+		if ( ! empty( $r['clone_network'] ) && get_network( $r['clone_network'] ) ) {
+			$install_defaults = array(
+				'first_post',
+				'first_page',
+				'first_comment',
+				'first_comment_author',
+				'first_comment_email',
+				'first_comment_url',
+			);
+
+			foreach ( array_intersect( $install_defaults, $r['options_to_clone'] ) as $option ) {
+				$value = get_network_option( $r['clone_network'], $option );
+
+				if ( false !== $value ) {
+					update_network_option( $new_network_id, $option, $value );
+				}
+			}
+		}
+
 		// Set the installation constant to true.
 		if ( ! defined( 'WP_INSTALLING' ) ) {
 			define( 'WP_INSTALLING', true );
