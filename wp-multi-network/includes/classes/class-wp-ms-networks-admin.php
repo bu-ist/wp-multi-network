@@ -1843,15 +1843,6 @@ class WP_MS_Networks_Admin {
 				update_network_option( $result, 'site_name', $network_title );
 			}
 
-			// Self-activate on new network.
-			update_network_option(
-				$result,
-				'active_sitewide_plugins',
-				array(
-					'wp-multi-network/wpmn-loader.php' => time(),
-				)
-			);
-
 			// Redirect.
 			$this->handle_redirect(
 				array(

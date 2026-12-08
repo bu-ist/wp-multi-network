@@ -299,4 +299,50 @@ class WPMN_Tests_NetworkOperations extends WPMN_UnitTestCase {
 		$this->assertIsArray( $active_plugins, 'Active sitewide plugins should be an array' );
 		$this->assertArrayHasKey( 'wp-multi-network/wpmn-loader.php', $active_plugins, 'Plugin should be auto-activated on new network' );
 	}
+
+	/**
+	 * Creates a network as a super admin, as if the plugin loaded from $file.
+	 *
+	 * @param string $file   Loader path.
+	 * @param string $domain Network domain.
+	 * @return int|WP_Error New network ID.
+	 */
+	private function add_network_loaded_from( $file, $domain ) {
+		$user_id = $this->factory->user->create( array( 'role' => 'administrator' ) );
+		grant_super_admin( $user_id );
+
+		return $this->as_loaded_from(
+			$file,
+			static function () use ( $user_id, $domain ) {
+				return add_network(
+					array(
+						'domain'           => $domain,
+						'path'             => '/',
+						'site_name'        => 'Must-Use Test',
+						'network_name'     => 'Must-Use Network',
+						'user_id'          => $user_id,
+						'network_admin_id' => $user_id,
+					)
+				);
+			}
+		);
+	}
+
+	public function test_plugin_does_not_self_activate_as_must_use() {
+		$network_id = $this->add_network_loaded_from( $this->create_must_use_copy(), 'must-use-test.com' );
+
+		$this->assertNotWPError( $network_id, 'Network should be created successfully' );
+
+		$active_plugins = get_network_option( $network_id, 'active_sitewide_plugins', array() );
+		$this->assertArrayNotHasKey( 'wp-multi-network/wpmn-loader.php', (array) $active_plugins, 'A must-use copy should not be listed as a network-active plugin' );
+	}
+
+	public function test_plugin_does_not_self_activate_from_linked_must_use_folder() {
+		$network_id = $this->add_network_loaded_from( $this->create_must_use_copy( true ), 'must-use-linked.com' );
+
+		$this->assertNotWPError( $network_id, 'Network should be created successfully' );
+
+		$active_plugins = get_network_option( $network_id, 'active_sitewide_plugins', array() );
+		$this->assertArrayNotHasKey( 'wp-multi-network/wpmn-loader.php', (array) $active_plugins, 'A must-use copy reached through a symlinked folder should not be listed as a network-active plugin' );
+	}
 }
