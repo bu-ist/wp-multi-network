@@ -1,6 +1,6 @@
 {
   "name": "wp-multi-network",
-  "version": "3.2.1",
+  "version": "3.2.1-BU1",
   "description": "A Network Management Interface for global administrators in WordPress Multisite installations",
   "private": true,
   "scripts": {
