@@ -706,6 +706,24 @@ if ( ! function_exists( 'add_network' ) ) :
 					continue;
 				}
 
+				/*
+				 * BU Customization: write welcome_user_email directly. Core's
+				 * site_option_welcome_user_email filter gives the new network the
+				 * default text, so update_network_option() updates a row that
+				 * doesn't exist and the cloned value is lost.
+				 */
+				if ( 'welcome_user_email' === $option ) {
+					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+						$wpdb->sitemeta,
+						array(
+							'site_id'    => $new_network_id,
+							'meta_key'   => $option, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+							'meta_value' => $options_cache[ $option ], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+						)
+					);
+					continue;
+				}
+
 				// Upload mode was copied before the root site was initialized.
 				if ( 'ms_files_rewriting' !== $option ) {
 					update_network_option( $new_network_id, $option, $options_cache[ $option ] );
