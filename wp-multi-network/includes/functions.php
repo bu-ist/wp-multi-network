@@ -719,9 +719,19 @@ if ( ! function_exists( 'add_network' ) ) :
 		// Clean the network cache.
 		clean_network_cache( $new_network_id );
 
-		// Self-activate on new network.
-		$existing_plugins = get_network_option( $new_network_id, 'active_sitewide_plugins', array() );
-		if ( ! isset( $existing_plugins['wp-multi-network/wpmn-loader.php'] ) ) {
+		// Self-activate on new network, unless this copy is a must-use plugin.
+		// Those load on every network, and an entry for one would point at a
+		// file that is not in the plugins directory. Paths are compared after
+		// resolving symlinks, because __FILE__ is resolved and WPMU_PLUGIN_DIR
+		// is not.
+		$loader_file      = realpath( wpmn()->file );
+		$must_use_dir     = realpath( WPMU_PLUGIN_DIR );
+		$is_must_use      = false !== $loader_file && (
+			( false !== $must_use_dir && 0 === strpos( wp_normalize_path( $loader_file ), trailingslashit( wp_normalize_path( $must_use_dir ) ) ) )
+			|| realpath( WPMU_PLUGIN_DIR . '/wp-multi-network/wpmn-loader.php' ) === $loader_file
+		);
+		$existing_plugins = (array) get_network_option( $new_network_id, 'active_sitewide_plugins', array() );
+		if ( ! $is_must_use && ! isset( $existing_plugins['wp-multi-network/wpmn-loader.php'] ) ) {
 			$existing_plugins['wp-multi-network/wpmn-loader.php'] = time();
 			update_network_option( $new_network_id, 'active_sitewide_plugins', $existing_plugins );
 		}
